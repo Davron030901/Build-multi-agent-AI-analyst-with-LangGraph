@@ -1,0 +1,274 @@
+/* ===========================================================================
+   Lamplit workshop — design tokens
+   ---------------------------------------------------------------------------
+   Warm dark is the default. Warm light (parchment) is a peer, not an
+   afterthought: every token has a value in both, and both are audited for
+   WCAG AA on /styleguide.
+
+   Theme resolution order:
+     1. `data-theme` on <html>  — an explicit user choice, always wins
+     2. `prefers-color-scheme`  — the system default when no choice is stored
+   =========================================================================== */
+
+:root {
+  /* ── surfaces ───────────────────────────────────────────────────── */
+  --canvas: #16110d; /* warm espresso ink, never pure black */
+  --surface: #1f1813; /* cards, panels */
+  --surface-2: #2a211a; /* raised, hover */
+  --line: #3a2e24; /* hairline borders, used constantly at 1px */
+
+  /* ── text ───────────────────────────────────────────────────────── */
+  --text: #f4eadf; /* warm off-white       15.79:1 on canvas */
+  --text-muted: #b29b87; /*                       7.08:1 on canvas */
+  --text-faint: #7a6653; /* decorative only —     3.44:1, see below */
+
+  /* ── light ──────────────────────────────────────────────────────── */
+  --glow: rgba(224, 162, 60, 0.14); /* lamplight bloom */
+  --glow-strong: rgba(224, 162, 60, 0.24);
+  --shadow: 0 2px 12px rgba(42, 25, 10, 0.28); /* warm-tinted, never black */
+
+  /* ── agent identity (identical in both themes) ──────────────────── */
+  --supervisor: #e0a23c; /* brass     — the lamp, the manager */
+  --retriever: #d4785f; /* clay      — paper and documents */
+  --web: #92a862; /* sage      — the outside world */
+  --data: #4e9e92; /* verdigris — aged copper, the database */
+  --code: #b06a93; /* mulberry  — the workbench */
+  --critic: #8a7bd8; /* iris      — the one cool hue in a warm room */
+
+  --ok: #6fa85c; /* approved */
+  --warn: #e0a23c; /* revising */
+  --error: #c9503e; /* ember — failed */
+
+  /* ── AA-safe text variants ──────────────────────────────────────────
+     Two brief tokens fail WCAG AA as body text on --canvas:
+       --text-faint  3.44:1     --error  4.20:1   (AA needs 4.5:1)
+     The brief also makes AA non-negotiable, so both are kept EXACTLY as
+     specified for their non-text roles — hairlines, dots, rails, 2px
+     borders, icon strokes, where the 3:1 non-text threshold applies — and
+     these variants carry the same hue at a legible luminance whenever the
+     colour has to be *read*. Audited live on /styleguide.
+     ------------------------------------------------------------------- */
+  --text-faint-aa: #9c8571; /* 4.86:1 — micro-labels that carry meaning */
+  --error-text: #e5705c; /* 6.02:1 — error copy */
+  --ok-text: #6fa85c; /* 6.63:1 — already passes */
+
+  /* ── geometry ───────────────────────────────────────────────────── */
+  --r-control: 8px;
+  --r-panel: 12px;
+  --r-pill: 999px;
+
+  /* ── motion ─────────────────────────────────────────────────────── */
+  --ease: cubic-bezier(0.22, 0.9, 0.24, 1);
+  --t-hover: 120ms;
+  --t-state: 240ms;
+  --t-handoff: 460ms;
+
+  color-scheme: dark;
+}
+
+/* ── warm light (parchment) ─────────────────────────────────────────────
+   ONE block, keyed only on `data-theme`. There is deliberately no parallel
+   `@media (prefers-color-scheme: light)` copy of these values: two blocks
+   drifted apart within an hour of being written, and the audit caught a token
+   fixed in one and stale in the other.
+
+   The system preference is instead resolved to `data-theme` by the pre-paint
+   script in `app/layout.tsx`, before first render, so this is the only place
+   a light value is ever declared. With JavaScript disabled the warm dark
+   theme — the designed default — is used.
+   --------------------------------------------------------------------- */
+:root[data-theme="light"] {
+  --canvas: #faf4ea;
+  --surface: #fffdf8;
+  --surface-2: #f2e9dc;
+  --line: #e3d6c4;
+
+  --text: #241a12; /* 15.59:1 on canvas */
+  --text-muted: #6b5747; /*  6.23:1 */
+  --text-faint: #9c8873; /*  3.10:1 — non-text only */
+  --text-faint-aa: #77644f; /*  5.16:1 */
+
+  --glow: rgba(224, 162, 60, 0.18);
+  --glow-strong: rgba(224, 162, 60, 0.3);
+  --shadow: 0 2px 10px rgba(120, 90, 55, 0.1);
+
+  /* Agent hues hold their identity but drop in luminance so they stay legible
+     on parchment. Same pigment, different light.
+     Brass is pinned to the same value as --warn, mirroring the dark theme
+     where both are #E0A23C. An earlier #9A6612 measured 4.48:1 — under AA by
+     a hair — and it broke that relationship. */
+  --supervisor: #8a5a10;
+  --retriever: #a8452c;
+  --web: #566b2c;
+  --data: #1f6459;
+  --code: #7d3960;
+  --critic: #55449f;
+
+  --ok: #3d7a2c;
+  --warn: #8a5a10;
+  --error: #a83424;
+  --error-text: #a83424;
+  --ok-text: #3d7a2c;
+
+  color-scheme: light;
+}
+
+/* ===========================================================================
+   Base
+   =========================================================================== */
+
+* {
+  box-sizing: border-box;
+  border-color: var(--line);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--text);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-synthesis-weight: none;
+}
+
+/* ── paper grain ────────────────────────────────────────────────────
+   3% opacity over the canvas. Felt, not seen. Fixed so it does not swim
+   while scrolling, and pointer-events:none so it never eats a click.
+   ------------------------------------------------------------------ */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Everything real sits above the grain. */
+body > * {
+  position: relative;
+  z-index: 1;
+}
+
+::selection {
+  background: var(--glow-strong);
+  color: var(--text);
+}
+
+/* ===========================================================================
+   Utilities
+   =========================================================================== */
+
+/* The only "effect" in the design: a soft radial bloom behind whatever is
+   active. No hard edges — if this reads as a ring, it is wrong. */
+.lamp-glow {
+  position: relative;
+}
+.lamp-glow::after {
+  content: "";
+  position: absolute;
+  inset: -20px;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(closest-side, var(--glow), transparent 78%);
+}
+
+/* Focus: 2px brass ring, 2px offset. Visible on every interactive element. */
+:where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--supervisor);
+  outline-offset: 2px;
+  border-radius: var(--r-control);
+}
+
+.hairline {
+  border: 1px solid var(--line);
+}
+
+/* Numerals in tables and metrics: aligned columns, unambiguous zero. */
+.tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "zero" 1;
+}
+
+.measure {
+  max-width: 68ch;
+}
+
+/* ===========================================================================
+   Motion
+   =========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* The active lamp breathes. Replaced by a static tint under reduced motion. */
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+.breathe {
+  animation: breathe 2.1s var(--ease) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .breathe {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+/* Light travelling up a filament segment on handoff. */
+@keyframes travel {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.travel {
+  transform-origin: bottom;
+  animation: travel var(--t-handoff) var(--ease) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .travel {
+    animation: none;
+    transform: scaleY(1);
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: -180% 0;
+  }
+  to {
+    background-position: 180% 0;
+  }
+}

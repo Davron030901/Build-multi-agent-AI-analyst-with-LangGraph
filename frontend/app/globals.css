@@ -1,0 +1,96 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+/* ===========================================================================
+   Tailwind v4 theme wiring
+   ---------------------------------------------------------------------------
+   Every design token is exposed to Tailwind so utilities read as design
+   language — `bg-canvas`, `border-line`, `text-muted`, `text-supervisor` —
+   and there is no second, competing palette. Tailwind's own default colours
+   are deliberately NOT extended: if a colour is not a token, it is not
+   available, which is what keeps six agent hues from becoming sixteen.
+   =========================================================================== */
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+
+  --color-text: var(--text);
+  --color-muted: var(--text-muted);
+  --color-faint: var(--text-faint);
+  --color-faint-aa: var(--text-faint-aa);
+
+  --color-supervisor: var(--supervisor);
+  --color-retriever: var(--retriever);
+  --color-web: var(--web);
+  --color-data: var(--data);
+  --color-code: var(--code);
+  --color-critic: var(--critic);
+
+  --color-ok: var(--ok);
+  --color-ok-text: var(--ok-text);
+  --color-warn: var(--warn);
+  --color-error: var(--error);
+  --color-error-text: var(--error-text);
+
+  --font-display: var(--font-fraunces);
+  --font-sans: var(--font-instrument);
+  --font-mono-micro: var(--font-martian);
+  --font-mono: var(--font-jetbrains);
+
+  --radius-control: 8px;
+  --radius-panel: 12px;
+
+  --ease-workshop: cubic-bezier(0.22, 0.9, 0.24, 1);
+
+  /* Type scale: 11 / 13 / 15 / 18 / 22 / 30 / 46, top two clamped. */
+  --text-micro: 11px;
+  --text-xs: 13px;
+  --text-base: 15px;
+  --text-md: 18px;
+  --text-lg: 22px;
+  --text-xl: clamp(24px, 4vw, 30px);
+  --text-2xl: clamp(30px, 7vw, 46px);
+}
+
+/* ===========================================================================
+   Type roles
+   ---------------------------------------------------------------------------
+   Fraunces is deliberately restricted to a `.display` class rather than being
+   available everywhere — the brief allows one display element per viewport,
+   and a named role makes that budget visible in review.
+   =========================================================================== */
+
+.display {
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-variation-settings: "SOFT" 60, "WONK" 1, "opsz" 32;
+  font-weight: 550;
+  letter-spacing: -0.01em;
+  line-height: 1.12;
+}
+
+/* Machine facts: STEP 03 · DATA, durations, token counts. */
+.micro {
+  font-family: var(--font-martian), ui-monospace, monospace;
+  font-size: 11px;
+  line-height: 1.45;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-faint-aa);
+}
+
+.code {
+  font-family: var(--font-jetbrains), ui-monospace, monospace;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* Long-form answer copy. */
+.prose-answer {
+  max-width: 68ch;
+}
+.prose-answer p + p {
+  margin-top: 0.85em;
+}

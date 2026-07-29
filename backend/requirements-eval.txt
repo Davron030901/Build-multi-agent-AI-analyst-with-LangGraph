@@ -1,0 +1,16 @@
+# ---------------------------------------------------------------------------
+# F11 evaluation extras - kept OUT of requirements.txt on purpose.
+#
+# RAGAS pulls a heavy dependency tree (datasets, pyarrow, ...) that does not fit
+# in Render's 512 MB free tier. Install these only where you RUN the harness
+# (locally or in Colab):
+#
+#     pip install -r requirements-eval.txt
+#
+# The harness degrades gracefully when ragas is absent: it still produces the
+# LLM-as-judge table and reports RAGAS as "not installed".
+# ---------------------------------------------------------------------------
+-r requirements.txt
+
+ragas>=0.2.9,<0.3
+datasets>=3.2.0,<4.0

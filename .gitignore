@@ -1,0 +1,40 @@
+# --- secrets: never commit ---
+.env
+.env.*
+!.env.example
+*.env
+
+# --- python ---
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# --- lint caches ---
+.eslintcache
+
+# --- local data artifacts (regenerate with `python -m ingestion.seed_db` / `ingest`) ---
+backend/data/company.db
+backend/data/qdrant/
+backend/.qdrant/
+
+# --- eval output ---
+backend/eval/results/*.json
+backend/eval/results/*.csv
+
+# --- node / next ---
+node_modules/
+.next/
+out/
+.vercel/
+next-env.d.ts
+*.tsbuildinfo
+
+# --- os / editor ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

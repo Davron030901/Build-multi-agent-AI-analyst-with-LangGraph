@@ -1,0 +1,91 @@
+# F14 - Render blueprint (free tier, no credit card).
+#
+# Deploy:
+#   1. Push this repo to GitHub.
+#   2. Render dashboard -> New -> Blueprint -> pick the repo.
+#   3. Set the secret env vars marked `sync: false` in the dashboard.
+#
+# Free-tier constraints this file works around:
+#   * 512 MB RAM  -> API-based embeddings only (never a local embedding model),
+#                    and RAGAS is NOT installed (requirements-eval.txt is separate).
+#   * Ephemeral disk -> the Qdrant embedded store and the SQLite file are rebuilt
+#                       during the build step, not persisted between deploys.
+#
+# `ingest --recreate` is not optional. A collection carries the vector size of
+# the model that built it, and switching provider changes it (OpenAI 1536,
+# Gemini 768). Without --recreate the build aborts on a dimension mismatch, and
+# against a persistent Qdrant Cloud cluster that is exactly what happens the
+# first time the provider changes.
+#   * Cold starts -> the free instance sleeps after 15 minutes idle; the first
+#                    request afterwards takes ~30-60s to wake.
+
+services:
+  - type: web
+    name: multi-agent-analyst-api
+    runtime: python
+    plan: free
+    region: oregon
+    rootDir: backend
+    buildCommand: |
+      pip install --no-cache-dir -r requirements.txt
+      python -m ingestion.seed_db
+      python -m ingestion.ingest --recreate
+    startCommand: uvicorn app.api:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+
+      # --- LLM provider -------------------------------------------------
+      - key: LLM_PROVIDER
+        value: openai
+      - key: OPENAI_API_KEY
+        sync: false # set in the Render dashboard; never commit
+      - key: GOOGLE_API_KEY
+        sync: false # free/no-card alternative: also set LLM_PROVIDER=gemini
+
+      # --- optional integrations (degrade gracefully when unset) --------
+      - key: TAVILY_API_KEY
+        sync: false
+      - key: LANGFUSE_PUBLIC_KEY
+        sync: false
+      - key: LANGFUSE_SECRET_KEY
+        sync: false
+      - key: LANGFUSE_HOST
+        value: https://cloud.langfuse.com
+
+      # --- vector store --------------------------------------------------
+      # Embedded mode writes to the ephemeral disk, which is fine because the
+      # build step re-ingests on every deploy. For persistence across deploys,
+      # set QDRANT_URL/QDRANT_API_KEY to a free cloud.qdrant.io cluster.
+      - key: QDRANT_URL
+        sync: false
+      - key: QDRANT_API_KEY
+        sync: false
+      - key: QDRANT_COLLECTION
+        value: analyst_docs
+      - key: QDRANT_MEMORY_COLLECTION
+        value: analyst_memory
+
+      # --- safety rails ---------------------------------------------------
+      - key: RECURSION_LIMIT
+        value: "25"
+      - key: MAX_REVISIONS
+        value: "2"
+      - key: MAX_SUPERVISOR_STEPS
+        value: "6"
+      - key: CODE_TIMEOUT_S
+        value: "15"
+      - key: CODE_MAX_OUTPUT_CHARS
+        value: "4000"
+      - key: SANDBOX_ALLOW_PACKAGES
+        value: "false"
+
+      # --- CORS -----------------------------------------------------------
+      # Set CORS_ORIGINS to your production Vercel origin. CORS_ORIGIN_REGEX
+      # additionally admits Vercel preview deployments, which get a fresh
+      # random subdomain per push and can never be enumerated in a fixed list.
+      - key: CORS_ORIGINS
+        sync: false
+      - key: CORS_ORIGIN_REGEX
+        sync: false

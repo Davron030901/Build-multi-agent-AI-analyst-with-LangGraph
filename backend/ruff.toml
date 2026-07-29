@@ -1,0 +1,59 @@
+# Lint configuration.
+#
+#   ruff check .          find problems
+#   ruff check . --fix    fix the mechanical ones
+#   ruff format .         format
+#
+# Rule selection is deliberately narrow: rules that catch defects are on, and
+# rules that only restyle working code are off. A linter that reports 150
+# stylistic nits trains you to ignore it, and then it stops catching the four
+# real bugs hiding in the noise.
+
+line-length = 100
+target-version = "py310"
+extend-exclude = ["data", ".venv"]
+
+[lint]
+select = [
+    "E",    # pycodestyle errors
+    "F",    # pyflakes — undefined names, unused imports
+    "W",    # pycodestyle warnings
+    "B",    # flake8-bugbear — real bug patterns (mutable defaults, loop closures)
+    "BLE",  # blind-except — makes every `# noqa: BLE001` in this codebase meaningful
+    "C4",   # comprehension correctness
+    "PIE",  # misc. correctness
+    "RET",  # return-path clarity
+    "SIM",  # simplification where it removes a branch, not just characters
+    "RUF",  # ruff-specific, incl. unused-noqa
+]
+
+ignore = [
+    "E501",   # long lines: prose in docstrings and SQL strings, not a defect
+    "RUF005", # `a + [b]` is clearer than `[*a, b]` for building step lists
+    "SIM105", # `contextlib.suppress` reads worse than try/except/pass in cleanup
+    "RET504", # a named intermediate documents a parsing step; inlining it hides one
+]
+
+[lint.per-file-ignores]
+# Pytest injects fixtures by name; a fixture that is requested purely for its
+# side effect (seeding the database, isolating a session) is genuinely unused
+# inside the body and that is correct usage, not a defect.
+"tests/*" = ["ARG001"]
+# Notebooks: cells run top to bottom, so an import after a `!pip install` or a
+# `os.chdir` is correct, not a defect, and Colab's `userdata.get` genuinely
+# needs a blind except. The F rules stay on — an undefined name in a notebook
+# is still a bug, and that is where notebook bugs actually live.
+"*.ipynb" = ["E401", "E402", "BLE001", "T201"]
+# Seeder prints by design. SIM102: the nested branch is kept deliberately —
+# `rng.random()` is only consumed inside the date window, and making that
+# consumption order obvious matters when the whole dataset must reproduce
+# byte-for-byte from a fixed seed.
+"ingestion/seed_db.py" = ["T201", "SIM102"]
+"scripts/*" = ["T201"]
+
+[lint.flake8-bugbear]
+# FastAPI's Depends()/Query() defaults are the documented idiom.
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "pydantic.Field"]
+
+[format]
+quote-style = "double"
